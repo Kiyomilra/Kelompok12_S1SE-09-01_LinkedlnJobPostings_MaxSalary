@@ -1,4 +1,4 @@
-![Poster Analisis Efisiensi Insertion Sort vs Merge Sort](screenshots/poster.png)
+![Poster Analisis Efisiensi Insertion Sort vs Merge Sort](screenshots/ANALISIS EFISIENSI ALGORTIMA INSERTION SORT (ITERATIF) VS MERGE SORT (REKURSIF).png)
 
 # Urutkan Lowongan Kerja berdasarkan Gaji: Insertion Sort (Iteratif) vs Merge Sort (Rekursif)
 
@@ -48,11 +48,11 @@ Tabel menampilkan perbandingan waktu eksekusi (`ms`) dan jumlah perbandingan (*c
 
 ## 6. Grafik Perbandingan Running Time & Jumlah Perbandingan
 
-| Skenario | Running Time (ms) | Jumlah Perbandingan (Comparisons) | 
-| ----- | ----- | ----- | 
-| **Hampir Terurut (Best Case)** |  |  | 
-| **Acak (Average Case)** |  |  | 
-| **Terurut Terbalik (Worst Case)** |  |  | 
+| Skenario | Running Time (ms) | Jumlah Perbandingan (Comparisons) |
+| --- | --- | --- |
+| **Hampir Terurut (Best Case)** | [screenshots/7_run_time_best.png] | [screenshots/8_com_best_case.png] |
+| **Acak (Average Case)** | [screenshots/5_run_time_avg.png] | [screenshots/6_com_avg_case.png] |
+| **Terurut Terbalik (Worst Case)** | [screenshots/3_run_time_worst.png] | [screenshots/4_com_worst_case.png] | 
 
 ## 7. Ringkasan Kelas Kompleksitas
 
