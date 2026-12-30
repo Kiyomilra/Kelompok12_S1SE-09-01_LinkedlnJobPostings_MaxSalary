@@ -49,6 +49,8 @@
         <button id="btnRunBatch">Execute Test</button>
     </div>
 
+    <div id="dataSourceNotice" class="csv-warn"></div>
+
     <div class="result-wrapper">
         <div id="resultContainer" class="result-grid">
             <div class="result-box">
@@ -62,6 +64,43 @@
         </div>
         <div id="winnerBanner" class="winner-banner"></div>
     </div>
+
+    <div class="section-title">00. Job Portal — Urutkan Lowongan</div>
+    <div class="controls">
+        <div class="form-group">
+            <label for="portalAlgo">Pilih Algoritma</label>
+            <select id="portalAlgo">
+                <option value="insertion">Iteratif (Insertion Sort)</option>
+                <option value="merge">Rekursif (Merge Sort)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="portalOrder">Urutan Gaji</label>
+            <select id="portalOrder">
+                <option value="desc" selected>Tertinggi → Terendah</option>
+                <option value="asc">Terendah → Tertinggi</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="portalLimit">Jumlah Data</label>
+            <input type="number" id="portalLimit" value="200" min="10" max="50000" style="min-width: 120px;">
+        </div>
+        <button id="btnSortPortal">Sort Jobs</button>
+    </div>
+    <div id="portalMeta" class="portal-meta"></div>
+    <table style="margin-bottom: 50px;">
+        <thead>
+            <tr>
+                <th style="width: 60px;">#</th>
+                <th>Posisi (title)</th>
+                <th>Perusahaan (company_name)</th>
+                <th>Gaji Maksimum (max_salary)</th>
+            </tr>
+        </thead>
+        <tbody id="portalTableBody">
+            <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Import CSV (opsional untuk preview) lalu klik <strong>Sort Jobs</strong>...</td></tr>
+        </tbody>
+    </table>
 
     <div class="section-title">01. Running Time Visualization</div>
     <div class="legend">

@@ -2,20 +2,23 @@
 // 1. STRATEGY PATTERN & ALGORITMA
 // ==========================================
 class SortStrategy {
-    sort(array) { throw new Error("Method not implemented."); }
+    sort(array, order = 'asc') { throw new Error("Method not implemented."); }
 }
 
 class InsertionSort extends SortStrategy {
-    sort(arr) {
+    sort(data, order = 'asc') {
         let comparisons = 0;
-        let n = arr.length;
-        let data = [...arr];
+        let n = data.length;
+        const desc = order === 'desc';
         for (let i = 1; i < n; i++) {
             let key = data[i];
             let j = i - 1;
             while (j >= 0) {
                 comparisons++;
-                if (data[j].max_salary > key.max_salary) {
+                const shouldShift = desc
+                    ? data[j].max_salary < key.max_salary
+                    : data[j].max_salary > key.max_salary;
+                if (shouldShift) {
                     data[j + 1] = data[j];
                     j = j - 1;
                 } else {
@@ -29,9 +32,9 @@ class InsertionSort extends SortStrategy {
 }
 
 class MergeSort extends SortStrategy {
-    sort(arr) {
+    sort(data, order = 'asc') {
         this.comparisons = 0;
-        let data = [...arr];
+        this.desc = order === 'desc';
         this._mergeSort(data, 0, data.length - 1);
         return { sortedData: data, comparisons: this.comparisons };
     }
@@ -51,7 +54,10 @@ class MergeSort extends SortStrategy {
         let i = 0, j = 0, k = left;
         while (i < n1 && j < n2) {
             this.comparisons++;
-            if (L[i].max_salary <= R[j].max_salary) { arr[k] = L[i]; i++; }
+            const takeLeft = this.desc
+                ? L[i].max_salary >= R[j].max_salary
+                : L[i].max_salary <= R[j].max_salary;
+            if (takeLeft) { arr[k] = L[i]; i++; }
             else { arr[k] = R[j]; j++; }
             k++;
         }
@@ -63,11 +69,13 @@ class MergeSort extends SortStrategy {
 class SortContext {
     constructor(strategy) { this.strategy = strategy; }
     setStrategy(strategy) { this.strategy = strategy; }
-    executeSort(array) {
+    executeSort(array, order = 'asc') {
+        // Penyalinan array dilakukan di luar performance.now() agar waktu murni hanya proses sort
+        const dataCopy = array.slice();
         const start = performance.now();
-        const result = this.strategy.sort(array);
+        const result = this.strategy.sort(dataCopy, order);
         const end = performance.now();
-        return { time: end - start, comparisons: result.comparisons };
+        return { time: end - start, comparisons: result.comparisons, sortedData: result.sortedData };
     }
 }
 
@@ -96,6 +104,7 @@ function generateDataset(size, scenario = 'random', sourceData = null) {
         }
     }
 
+    // Catatan: Array.sort() di bawah hanya untuk menyiapkan data uji skenario awal (bukan algoritma yang diuji).
     if (scenario === 'nearly') {
         baseData.sort((a, b) => a.max_salary - b.max_salary);
         for (let i = 0; i < Math.floor(size * 0.05); i++) {
@@ -110,13 +119,66 @@ function generateDataset(size, scenario = 'random', sourceData = null) {
 }
 
 function parseCSV(text) {
-    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-    if (lines.length < 2) return [];
+    // Parser CSV RFC-4180: aman untuk koma, double quote (""), dan newline di dalam field ber-quote
+    const len = text.length;
+    let pos = 0;
 
-    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-    const salaryIdx = headers.findIndex(h => h.includes('salary') || h.includes('gaji'));
-    const titleIdx = headers.findIndex(h => h.includes('title') || h.includes('posisi') || h.includes('job'));
-    const companyIdx = headers.findIndex(h => h.includes('company') || h.includes('perusahaan'));
+    function readRow() {
+        if (pos >= len) return null;
+        const fields = [];
+        let field = '';
+        let inQuotes = false;
+
+        while (pos < len) {
+            const ch = text[pos];
+            if (inQuotes) {
+                if (ch === '"') {
+                    if (pos + 1 < len && text[pos + 1] === '"') {
+                        field += '"'; pos += 2;
+                    } else {
+                        inQuotes = false; pos++;
+                    }
+                } else {
+                    field += ch; pos++;
+                }
+            } else {
+                if (ch === '"') {
+                    inQuotes = true; pos++;
+                } else if (ch === ',') {
+                    fields.push(field); field = ''; pos++;
+                } else if (ch === '\r') {
+                    fields.push(field);
+                    pos += (pos + 1 < len && text[pos + 1] === '\n') ? 2 : 1;
+                    return fields;
+                } else if (ch === '\n') {
+                    fields.push(field); pos++;
+                    return fields;
+                } else {
+                    field += ch; pos++;
+                }
+            }
+        }
+        fields.push(field);
+        return fields;
+    }
+
+    const headerRow = readRow();
+    if (!headerRow || headerRow.length === 0) return [];
+
+    const headers = headerRow.map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+
+    // Prioritaskan kecocokan eksak 'max_salary' agar tidak salah pilih min_salary / med_salary
+    let salaryIdx = headers.indexOf('max_salary');
+    if (salaryIdx === -1) salaryIdx = headers.findIndex(h => h.includes('max_salary'));
+    if (salaryIdx === -1) salaryIdx = headers.indexOf('salary');
+    if (salaryIdx === -1) salaryIdx = headers.findIndex(h => h.includes('salary') || h.includes('gaji'));
+
+    let titleIdx = headers.indexOf('title');
+    if (titleIdx === -1) titleIdx = headers.findIndex(h => h.includes('title') || h.includes('posisi') || h.includes('job'));
+
+    let companyIdx = headers.indexOf('company_name');
+    if (companyIdx === -1) companyIdx = headers.indexOf('company');
+    if (companyIdx === -1) companyIdx = headers.findIndex(h => h.includes('company') || h.includes('perusahaan'));
 
     if (salaryIdx === -1) {
         alert("Kolom 'max_salary' tidak ditemukan dalam CSV.");
@@ -124,11 +186,14 @@ function parseCSV(text) {
     }
 
     const result = [];
-    for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',');
+    while (pos < len) {
+        const cols = readRow();
+        if (!cols || (cols.length === 1 && cols[0].trim() === '')) continue;
         if (cols.length <= salaryIdx) continue;
-        const salaryVal = parseFloat(cols[salaryIdx].replace(/[^0-9.-]+/g, ""));
-        if (isNaN(salaryVal)) continue;
+        const raw = cols[salaryIdx].trim();
+        if (raw === '') continue;
+        const salaryVal = parseFloat(raw.replace(/[^0-9.-]+/g, ''));
+        if (!Number.isFinite(salaryVal) || salaryVal <= 0) continue;
 
         result.push({
             title: titleIdx !== -1 && cols[titleIdx] ? cols[titleIdx].trim() : "Unknown Title",
@@ -194,6 +259,8 @@ document.getElementById('csvFile').addEventListener('change', (e) => {
         if (parsed.length > 0) {
             csvData = parsed;
             status.innerHTML = `✅ Berhasil import <strong>${parsed.length}</strong> baris data.`;
+            const notice = document.getElementById('dataSourceNotice');
+            if (notice) notice.style.display = 'none';
         } else {
             csvData = [];
             status.innerHTML = `❌ Gagal import CSV.`;
@@ -232,6 +299,15 @@ document.getElementById('btnRunBatch').addEventListener('click', () => {
         let totalIteratifTime = 0;
         let totalRekursifTime = 0;
         const sourceForAll = csvData.length > 0 ? csvData : null;
+        const notice = document.getElementById('dataSourceNotice');
+        if (notice) {
+            if (!sourceForAll) {
+                notice.style.display = 'block';
+                notice.innerHTML = '⚠️ Belum ada file CSV asli diimpor — hasil di bawah memakai data contoh sementara. Untuk laporan akhir, silakan unggah file <code>postings.csv</code> dari Kaggle.';
+            } else {
+                notice.style.display = 'none';
+            }
+        }
 
         sizes.forEach(n => {
             const dataset = generateDataset(n, scenario, sourceForAll);
@@ -416,4 +492,57 @@ function renderChart(canvasId, dataIteratif, dataRekursif, yLabel, unit) {
         drawLineWithRocket(dataIteratif, '#ff003c');
         drawLineWithRocket(dataRekursif, '#0055ff');
     }
+}
+
+// ==========================================
+// 5. JOB PORTAL INTERACTIVE SORT (STRATEGY PATTERN)
+// ==========================================
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+const btnSortPortal = document.getElementById('btnSortPortal');
+if (btnSortPortal) {
+    btnSortPortal.addEventListener('click', () => {
+        const algo = document.getElementById('portalAlgo').value;
+        const order = document.getElementById('portalOrder').value;
+        const limit = Math.max(10, parseInt(document.getElementById('portalLimit').value, 10) || 200);
+        const sourceForPortal = csvData.length > 0 ? csvData : null;
+
+        const dataset = generateDataset(limit, 'random', sourceForPortal);
+        const chosenStrategy = algo === 'merge' ? mergeSort : insertionSort;
+        sorter.setStrategy(chosenStrategy);
+        const res = sorter.executeSort(dataset, order);
+
+        const notice = document.getElementById('dataSourceNotice');
+        if (notice) {
+            if (!sourceForPortal) {
+                notice.style.display = 'block';
+                notice.innerHTML = '⚠️ Job Portal sedang menampilkan data contoh sementara karena belum ada CSV asli yang diimpor.';
+            } else {
+                notice.style.display = 'none';
+            }
+        }
+
+        const labelAlgo = algo === 'merge' ? 'Merge Sort (Rekursif)' : 'Insertion Sort (Iteratif)';
+        document.getElementById('portalMeta').textContent =
+            `${labelAlgo} | ${order === 'desc' ? 'Tertinggi → Terendah' : 'Terendah → Tertinggi'} | n = ${dataset.length} | Waktu: ${formatTime(res.time)} | Comparisons: ${res.comparisons.toLocaleString()}`;
+
+        const showCount = Math.min(25, res.sortedData.length);
+        let rowsHtml = '';
+        for (let i = 0; i < showCount; i++) {
+            const job = res.sortedData[i];
+            rowsHtml += `<tr>
+                <td>${i + 1}</td>
+                <td>${escapeHtml(job.title)}</td>
+                <td>${escapeHtml(job.company_name)}</td>
+                <td>$${Number(job.max_salary).toLocaleString('en-US')}</td>
+            </tr>`;
+        }
+        document.getElementById('portalTableBody').innerHTML = rowsHtml;
+    });
 }
