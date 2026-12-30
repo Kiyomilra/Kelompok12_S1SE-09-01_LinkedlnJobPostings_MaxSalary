@@ -1,4 +1,4 @@
-![Poster Analisis Efisiensi Insertion Sort vs Merge Sort](screenshots/ANALISIS EFISIENSI ALGORTIMA INSERTION SORT (ITERATIF) VS MERGE SORT (REKURSIF).png)
+![Poster Analisis Efisiensi Insertion Sort vs Merge Sort](screenshots/poster.png)
 
 # Urutkan Lowongan Kerja berdasarkan Gaji: Insertion Sort (Iteratif) vs Merge Sort (Rekursif)
 
@@ -39,20 +39,39 @@ Kedua algoritma diimplementasikan secara manual di `src/script.js` (tanpa fungsi
 ## 5. Screenshot Aplikasi
 
 ### Tampilan Import CSV & Job Portal (`max_salary`)
+<img src="screenshots/1_app_job_portal.png" width="750" />
 
 Aplikasi berhasil memuat **29.793 baris data valid** dari `postings.csv` asli tanpa peringatan data sementara. Pada contoh di atas, **Insertion Sort (Iteratif)** mengurutkan 200 data lowongan secara *descending* (`$700,000` di posisi teratas) dengan waktu `1.8000 ms` dan `10,369` perbandingan.
 
 ### Tabel Raw Data (Skenario Average Case)
+<img src="screenshots/2_app_raw_data.png" width="750" />
 
 Tabel menampilkan perbandingan waktu eksekusi (`ms`) dan jumlah perbandingan (*comparisons*) untuk 6 ukuran data (`n = 100, 300, 500, 700, 900, 1000`).
 
 ## 6. Grafik Perbandingan Running Time & Jumlah Perbandingan
 
-| Skenario | Running Time (ms) | Jumlah Perbandingan (Comparisons) |
-| --- | --- | --- |
-| **Hampir Terurut (Best Case)** | [screenshots/7_run_time_best.png] | [screenshots/8_com_best_case.png] |
-| **Acak (Average Case)** | [screenshots/5_run_time_avg.png] | [screenshots/6_com_avg_case.png] |
-| **Terurut Terbalik (Worst Case)** | [screenshots/3_run_time_worst.png] | [screenshots/4_com_worst_case.png] | 
+<table>
+  <tr>
+    <th>Skenario</th>
+    <th>Running Time (ms)</th>
+    <th>Jumlah Perbandingan (Comparisons)</th>
+  </tr>
+  <tr>
+    <td><b>Hampir Terurut (Best Case)</b></td>
+    <td><img src="screenshots/7_run_time_best.png" width="380" /></td>
+    <td><img src="screenshots/8_com_best_case.png" width="380" /></td>
+  </tr>
+  <tr>
+    <td><b>Acak (Average Case)</b></td>
+    <td><img src="screenshots/5_run_time_avg.png" width="380" /></td>
+    <td><img src="screenshots/6_com_avg_case.png" width="380" /></td>
+  </tr>
+  <tr>
+    <td><b>Terurut Terbalik (Worst Case)</b></td>
+    <td><img src="screenshots/3_run_time_worst.png" width="380" /></td>
+    <td><img src="screenshots/4_com_worst_case.png" width="380" /></td>
+  </tr>
+</table>
 
 ## 7. Ringkasan Kelas Kompleksitas
 
